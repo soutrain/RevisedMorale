@@ -1,0 +1,325 @@
+﻿RevisedMorale 1.0 – DEVELOPER CHANGE LOG
+30 November 2026
+English
+
+Cumulative release notes: retained behaviour of the final RevisedMorale 1.0, based on the previous final RevisedMorale 1.0, with the second-beer change tested as 1.1. All seconds refer to game time.
+
+BUGFIXES
+------------------------------------------------------------
+[Bugfix] Restored native production and transport
+  The global RevisedPlanner replacement scheduler was disabled (get_disable_old_autoprod returns 0). Native work assignment, production, energy use and transport were restored outside the bar. The original RevisedPlanner scripts and supporting infrastructure remain bundled because the local bar planner uses them. A second global transport or skill-based assignment system was not introduced. The compiled game engine was not changed.
+
+[Bugfix] Morale losses at high civilisation levels
+  The inherited capped requirements were applied consistently to the actual loss calculation, not just to displayed or intermediate values. Raw civilisation progression was not globally capped. The emergency entertainment activity limit was applied at low morale as well. The entertainment history became a sliding window of completed visits, not a reset after a fixed number of visits.
+
+[Bugfix] Repeated meals and stale food icons
+  Normal food selection at nutrition of at least 95 percent was suppressed when no emergency applied. An unfinished non-food objective could be retained; otherwise normal leisure selection resumed. Food task icons were cleared after the queued action, at eating end and at appropriate idle or shift-end boundaries. Critical hunger and subsequently required meals were not globally disabled.
+
+[Bugfix] Beer supply to operating bars
+  For the local bar-operation production slot only, when the isolated bar planner controlled an operating bar, the material-release calculation used the same engine invention status as the planner. The previous owner-blueprint check could disagree with that status. Other production slots retained the original check. This corrected an interaction between inherited planning and material-release logic rather than introducing unlimited beer supply.
+
+[Bugfix] Transport equipment and storage
+  Local transport equipment dropped on death was unlocked in the affected cleanup path. Stored wheelbarrows that were valid inventory members, contained, marked as stored, nonphysical and at the off-world position were restored to their actual storage-slot area and made visible. Slot members were checked individually, including stacks; position recovery did not indiscriminately move world items. Unreachable storage tasks were temporarily blocked and released; the retained storage blacklist expires after 10,800 game seconds. The final treasure-book route was limited to eligible local ground items and checked actual pickup and storage state; failed routes could still occur. No general engine pathfinding repair or general equipment-drop rewrite was claimed.
+
+[Bugfix] Living-room reservations and activity completion
+  All three living-room types were checked for valid built, unpacked and available state. Seat zero was treated as valid; activities began only after arrival and ownership checks. Previous seats were released before new reservations, and only the visitor’s own reservations and animation flags were cleaned up. Medieval rocking-chair and spinning-wheel flags were handled individually. Quality and successful-visit timestamps were linked to real completion, rather than simply entering a building. Up to six actions were permitted, with more than one required for a successful visit.
+
+[Bugfix] Bath arrival and movement callbacks
+  Bath approach accepted both true and numeric one as positive engine responses. A failed movement was handled through the existing callback instead of replacing its native result. Own reservations and queue entries were released on actual failure, cancellation or timeout. Missing per-building values in older saves were initialized when necessary; no fabricated successful arrival or distant artificial fallback was introduced.
+
+[Bugfix] Conversation groups no longer disband unnecessarily
+  The original speaker-change routine could signal a group-wide stop even after transferring the speaking role. Local voluntary departure now removed only the departing participant, transferred speaking and listening roles to eligible reciprocal participants and retained the group if at least two remained. A final remaining participant ended normally. Stale diagnostic departure reasons were reset for new attempts and when appropriate after a new participant joined. No blanket re-entry lock or minimum duration for later conversations was added.
+
+[Bugfix] Disco dance decisions and position management
+  The original additional 40-percent branch that set both decision thresholds to 1.11 when a disc jockey was present was removed. Existing music and posture-dependent thresholds remained intact. Position availability was calculated from actual reservations; position ownership, new-occupancy counters and invalid guests were handled without releasing other guests’ positions. Dance-counter reset had also been addressed by BugFix; this release extended the surrounding position and completion logic. A successful visit required at least two actually completed dance cycles, rather than merely scheduled actions or sitting/leaning.
+
+[Bugfix] Bowling lane and spectator handling
+  Waiting guests were transferred to the lane only after checking the expected placeholder and actual ownership. Valid foreign reservations were not overwritten. Failed transfers were rolled back where possible; abandoned reservations and completed throws were tracked. The original first-seat, abandoned-bowler and spectator-reaction problems were also addressed by earlier RevisedPlanner/BugFix work. The release retained credit for that work and extended the transfer and cleanup logic.
+
+[Bugfix] Gym station handling
+  Invalid list/index access and orphaned station occupancy were corrected, station ownership was checked before action and cleanup, and active animation flags were cleared only where appropriate. Exercise did not continue in a building that was no longer usable. Completion was linked to actual exercise sequences.
+
+[Bugfix] Brothel visibility after a closed-bed visit
+  The original restoration was dependent on progress and participant references. Both bed-hidden participants were registered separately in building and dwarf state, and restored on completion, abort, reference loss, production end or building removal. The existing periodic dwarf update checked only bed-registered participants and retried failed restoration. Ordinary concealment was not changed. A dwarf already invisible before registration was not automatically restored. The worker-in-place state was also reset on work cancellation.
+
+[Bugfix] Bar and theater reservations
+  Guest ownership and building state were checked before reservation, movement and cleanup. The theater could assign a real free seat directly instead of forcing an unsuccessful walk to a waiting position. The missing-performer timer was independent of the virtual waiting queue, and the native visit timer was reset when a performance started after a waiting period. The bar’s four-serving round retained the existing tray visual limit of three beers. Some bar ordering and tray fixes had already been addressed by BugFix; only the additional or changed handling was attributed to RevisedMorale.
+
+NEW FEATURES
+------------------------------------------------------------
+[New Feature] Entertainment variety
+  Only bar, theater, disco, gym and bowling counted in the six-visit history; living room and bath did not. Longer inherited histories were trimmed. The quality score started at 0.2 and rose linearly with distinct represented types: favourite types counted twice, others once. If there were L favourite types, the maximum was (5 + L) × 0.1; the score was 0.2 plus the difference between that maximum and 0.2 multiplied by the represented weighted types divided by (5 + L). All five types reached the maximum regardless of the repeated sixth entry. A separate missing-type loss required one type below civilisation 0.30, two below 0.50, three below 0.60, four below 0.70 and five thereafter. Its raw value was 0.08 per missing type, reduced by 10 percent when exactly two or three types were represented. General leisure-station requirements were not changed by that later threshold adjustment.
+
+[New Feature] Protection for newly adult gnomes
+  Protection started at adulthood. For older saves lacking an adulthood timestamp, birth time plus 1200 game seconds was used as an estimate. Sleep, home and bath quality losses were suspended for 1800 seconds; food quality and variety for 3600 seconds; the entertainment variety losses for 5760 seconds. No fictitious successful visits were generated. These separate time constants were retained as tested.
+
+[New Feature] Flexible basic leisure schedule
+  One of six possible orders of conversation, bath and living room was chosen per leisure shift. Entertainment was unlocked after the three basic stages had actually completed or had been waived because a facility was absent or attempt limits had been reached. Conversation search used distances 10 and then 30, with five attempts; living-room and bath stages had three attempts each, usually spaced 20 game seconds apart. After the first successful conversation, repeated conversations were temporarily restricted until an entertainment attempt succeeded or failed. Later conversations did not re-lock the restriction. Necessary eating, sleeping, illness and intimacy retained their own scheduling. Three actual leisure path failures within 300 seconds opened a 120-second recovery phase, with temporary waiver of blocked home/bath stages and access to conversation. Native path callbacks remained intact.
+
+[New Feature] First conversation time limit
+  The first actual conversation timer started at the conversation phase, not during travel or partner search. It was used at most once per individual shift and reset on the next shift. At 30 seconds the ordinary conversation-ending path was used at a suitable animation boundary; a running animation or farewell could add a short delay. Partner departures were separated from own timeout; later conversations had no timer. A two-person conversation could still end when the last partner left.
+
+[New Feature] Local bar scheduler
+  An isolated bar planner reused the original RevisedPlanner task scoring and assignment helpers, restricted to local operating bars and eligible work/beer-delivery tasks. Native scheduling was retained for construction, packing and unpacking and outside the bar. Ownership and already occupied workplaces were checked to prevent competing assignments. The planner was not a second global planner. The inherited rm111_bar_autoprod_ex rates candidates before the idle-time gate in autoprodx_do. The final second-beer update does not change these routines or introduce the separate MoralOverhaul serving commitment.
+
+[New Feature] Completion of food, beer and theater reactions
+  An owned meal was protected through its four consumption steps; an already acquired meal could finish even if no seat was available, using the ordinary ground alternative. A started beer was protected through three drink animations, including later orders. Theater reactions were protected through three batches of three animations (nine reactions for one show), even when the performer or the completed-show flag disappeared after the show. The completed sequence was not treated as a new show. These committed actions could finish beyond the ordinary leisure boundary. The original prioritisation of genuine emergencies and building validity checks was retained where applicable; no forced wait for every possible entertainment visit was added.
+
+[New Feature] Four protected disco dance cycles
+  The protection started at the first actual dance animation, not at selection, sitting, leaning or reservation. Completion was counted after the queued animation returned control, with duplicate callbacks ignored. Ordinary need changes, random return to the seat and the internal visit timer did not interrupt the first four cycles. They could finish after leisure ended; the fifth and sixth remained optional. Emergency food conditions were nutrition zero, nutrition at most 5 percent with health at most 25 percent, or nutrition below 20 percent with detectable food. A necessary hospital visit also released the protection; an unusable venue ended it. Successful entertainment-history credit still began at two completed cycles, not four. A visit without dancing was not guaranteed a success.
+
+[New Feature] Protected sleep and emergency food priority
+  Once actually sleeping below 60 percent wakefulness, a local gnome continued native sleep cycles instead of switching unnecessarily to ordinary leisure. Food below 20 percent with detectable food could trigger the native food search. Life-threatening hunger was defined as nutrition zero, or at most 5 percent combined with health at most 25 percent; it could trigger food search even if the quick availability check was negative and took priority over hospital selection. Failed forced searches had a 30-second retry interval; this did not globally block ordinary food selection. Already initiated rescue/owned meal could finish; no new sleep cycle or new sleep-to-food rescue was started after the normal leisure boundary. Normal waking then remained under the native shift-end routine.
+
+IMPROVEMENTS / IMPROVED LOGIC AND BALANCING
+------------------------------------------------------------
+[Improvement] Improved balancing of favourite activities and skills
+  Preference weights were stone 0.5, wood 0.7, food 0.8, transport 1.0, metal 1.4, combat 1.2, service 2.0 and energy/alchemy 2.5. The comparison affected preference, not actual skill gain. The separate maximum for stone experience changed from 100 to 85 displayed points.
+
+[Improvement] Improved morale balancing
+  Final demand caps: food variety 0.80 with civilisation scaling 8/7; food and sleep quality 0.69; living room and bath quality 0.74. Loss weights were food variety 1.2, food quality 0.6, sleep 1.0, living room 1.2, bath 1.4 and entertainment variety 1.2. The inherited quality smoothing was retained. The leisure gain formula became ((1 − 0.667 × current morale) × 0.667) × 2 / (planned activity count + 1). Local gain parameters were bar 0.225, disco 0.24, theater minimum 0.14, bowling 0.06 + 0.30 × win indicator, bowling spectators 0.024. These are coefficients, not guaranteed displayed percentage gains. Raw civilisation progression and the separate general activity count remained independent.
+
+[Improvement] Improved living-room and bath quality balancing
+  Living-room quality decayed in completed 1800-second intervals towards 0.2: new quality = 0.2 + (old quality − 0.2) × 0.3 raised to the number of intervals. Bath quality decline began only after dirt stayed above 2 for at least 1440 seconds. The effective quality then declined linearly towards the floor of 0.1 at dirt 10. The grace period reset at dirt of 2 or less. Each completed cleaning action removed 5 dirt units. Actual dirt was not artificially capped.
+
+[Improvement] Improved bath queues and cleaning
+  Two incoming external visitors per bath were allowed without preclaiming actual action seats. Nearby randomly varied positions were validated by the game and separated from model action points and other waiting guests. Confirmed arrivals were admitted in order; approach timeout was 120 seconds and waiting timeout 30 seconds. Internal action changes had priority. One completed toilet or bath action satisfied the basic stage; a second was attempted at remaining dirt of at least 2, with a 30-second internal queue. The medieval toilet-to-shower route used an intermediate model position. No forced remote fallback was added.
+
+[Improvement] Improved bar ordering and serving logic
+  Four real guest seats were supplemented by four waiting places instead of three. Up to four guests could be collected within 16 seconds. Extra service probability scaled with service experience from zero to 20 displayed points, becoming guaranteed at 20 only when the relevant order/seat conditions were satisfied. Grouped orders used an 18-second normal deadline and up to 48 seconds when three seats had ordered and a fourth was expected or registered. Complete orders could be dispatched immediately. Up to four portions per barrel were handled with the three-beer tray visual. Second orders, return to ordering, shortages and seat release were improved. Legacy seven-slot bar conversion was attempted only after checking built state and consistency; migration of every old bar was not proven.
+
+[Improvement] No new second beer at 90 percent morale or above
+  For a local bar guest with at least three completed drinking steps (one beer), rm11_second_blocked checks the current atr_Mood against the inclusive threshold 0.90. The first beer is unaffected. When no order is outstanding, the visit ends normally at the ordering stage; already placed orders are not cancelled by the new threshold. Both group-order pending checks exclude guests who cannot place another order, avoiding unnecessary waiting for a second or fourth order. The rule does not alter the gain coefficient, drinking animation count or replenishment threshold.
+
+[Improvement] Improved theater waiting and attendance
+  Five audience seats, two physical waiting positions and two virtual waiting positions were used. The separate virtual queue retained its 30-second timeout. A no-show visit with no performer or completed show was released after 60 seconds at a suitable action boundary, rather than 30. A performance starting just before that deadline reset the native waiting counter. No automatic theater staffing or forced job allocation was added.
+
+[Improvement] Improved sleep entry logic
+  The strict threshold of greater than 0.92 was applied to planned sleep selection, inherited wishes and direct sleep-start paths. Exactly 92 percent remained allowed. Actual running sleep was exempt, so this was an entry threshold rather than a recovery cap. It prevented unnecessary late-shift sleep selection and related conversation interruptions.
+
+INSTALLATION AND COMPATIBILITY
+- Back up your saves. Replace the previous RevisedMorale or RevisedPlanner in ModManager; do not enable both at once.
+- Keep BugFix enabled. The earlier release was checked with BugFix above and below RevisedMorale for the overlapping morale change. This does not establish compatibility with every mod version or every combined script.
+- Existing saves require previous use of RevisedPlanner or a RevisedMorale version based on it. Otherwise start a new game. ProductionStatistics is a separate mod.
+- This package retains the previous final 1.0 (beta1.99-based) gameplay apart from the 90-percent second-beer rule. Do not combine it with MoralOverhaul.
+
+OPTIONAL DEVELOPMENT DIAGNOSTICS
+- Diagnostic file output was disabled by default. To enable it, create an empty file named RevisedMorale_DIAGNOSTICS_ON.txt in the game directory or its Data folder. To disable it, remove both marker copies, if present. No marker is shipped.
+- The unified diagnostic file is RevisedMorale_1.0_DIAG.txt. It is appended to in the game working directory; archive or delete old logs before a new test. The marker affects output, not activity protection or completion tracking. Older experimental traces that were already retired remain inactive; the experimental age repair was not activated. Built-in error reporting and manual console reports remain available.
+
+CREDITS
+Author: Soutrain. Based on RevisedPlanner v0.2 by Salibantes. Credit to the DigglesMods community for BugFix and earlier fixes. Original GNU GPL v3 licence retained. ProductionStatistics is a separate project.
+
+VERIFICATION AND LIMITATIONS
+The actual previous final RevisedMorale 1.0 and the final replacement archive were compared byte for byte. Only change_bar.tcl and README.md differ; the final config and all other script files are unchanged. The Bar diff contains the local mood helper, the ordering-stage check and the two group-pending checks. All 676 sequential replacement blocks were reconstructed against the supplied original reference; all 39 resulting or complete Tcl scripts passed completeness checks, and the archive passed ZIP integrity checks. The prior beta1.99 behavioural checks remain historical evidence; the user reported success after the second-beer update, but no separate RevisedMorale log was supplied. No additional MoralOverhaul scheduler or serving changes, no farm fix and no permanent age repair are included. The final relabelled archive was not independently executed in the game for this documentation update.
+
+The beta1.99 gameplay log showed seven of seven started protected disco visits reaching four or more dance cycles, no group-wide stop action in the recorded participant departures, 20 blocked sleep entries above 92 percent and 26 successful visibility restorations. Test circumstances differed between versions. Not all emergency and shift-end cases were exercised in the game. Repeated short conversation re-entry attempts and individual failed storage routes were observed; the beta1.99 baseline did not include a speculative further behavioural fix. The experimental age-value repair remained disabled; no farm repair is claimed. The final change list describes the retained functionality, not every temporary diagnostic or reverted experiment.
+
+DEVELOPER NOTE
+The existing helper names and saved-state names were intentionally retained. The release label does not imply that historical function names were renamed. Replace the old installation rather than relying on automatic version comparison. The previous 1.0 archive is retained separately. This replacement is also labelled 1.0 by request.
+
+SCRIPT INVENTORY
+34 sequential script patches and 5 complete script(s). Paths identify the exact implementation files; the technical filenames are not additional features.
+  Data/Scripts/classes/sparetime/change_bar.tcl
+  Data/Scripts/classes/sparetime/change_bordell.tcl
+  Data/Scripts/classes/sparetime/change_bowlingbahn.tcl
+  Data/Scripts/classes/sparetime/change_disco.tcl
+  Data/Scripts/classes/sparetime/change_fitnessstudio.tcl
+  Data/Scripts/classes/sparetime/change_industriebad.tcl
+  Data/Scripts/classes/sparetime/change_industriewohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_luxusbad.tcl
+  Data/Scripts/classes/sparetime/change_luxuswohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_mittelalterbad.tcl
+  Data/Scripts/classes/sparetime/change_mittelalterwohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_theater.tcl
+  Data/Scripts/classes/work/change_industriekueche.tcl
+  Data/Scripts/classes/work/change_lager.tcl
+  Data/Scripts/classes/work/change_luxuskueche.tcl
+  Data/Scripts/classes/work/change_mittelalterkueche.tcl
+  Data/Scripts/classes/zwerg/change_z_dignwalk.tcl
+  Data/Scripts/classes/zwerg/change_z_events.tcl
+  Data/Scripts/classes/zwerg/change_z_methods.tcl
+  Data/Scripts/classes/zwerg/change_z_procs.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_fun.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_main.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_procs.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_reprod.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_talk.tcl
+  Data/Scripts/classes/zwerg/change_z_work_common.tcl
+  Data/Scripts/classes/zwerg/change_z_work_prod.tcl
+  Data/Scripts/classes/zwerg/change_z_work_prodfill.tcl
+  Data/Scripts/classes/zwerg/change_z_work_states.tcl
+  Data/Scripts/classes/zwerg/change_zwerg.tcl
+  Data/Scripts/init/change_classinit.tcl
+  Data/Scripts/init/change_customcommands.tcl
+  Data/Scripts/misc/autoprod.tcl
+  Data/Scripts/misc/autoprod_dig.tcl
+  Data/Scripts/misc/change_genattribs.tcl
+  Data/Scripts/misc/change_genericprod.tcl
+  Data/Scripts/misc/prod_autoprod.tcl
+  Data/Scripts/misc/rm111_bar_planner.tcl
+  Data/Scripts/misc/z_autoprod.tcl
+
+==============================================================================
+
+RevisedMorale 1.0 – ÄNDERUNGSPROTOKOLL FÜR ENTWICKLER
+30. November 2026
+Deutsch
+
+Kumulative Veröffentlichungshinweise: beibehaltenes Verhalten der finalen RevisedMorale 1.0 auf Basis der bisherigen finalen RevisedMorale 1.0, ergänzt um die als 1.1 getestete Biersperre. Alle Sekundenangaben beziehen sich auf Spielzeit.
+
+BUGFIXES – FEHLERKORREKTUREN
+------------------------------------------------------------
+[Bugfix] Originale Produktions- und Transportsteuerung wiederhergestellt
+  Die globale Ersatzsteuerung aus RevisedPlanner wurde deaktiviert (get_disable_old_autoprod liefert 0). Außerhalb der Bar wurden die originale Arbeitszuweisung, Produktion, Energienutzung und der Transport wiederhergestellt. Die RevisedPlanner-Skripte und ihre Infrastruktur bleiben enthalten, da die separate Barsteuerung sie verwendet. Es wurde keine zweite globale Transport- oder fähigkeitsbasierte Zuweisungssteuerung eingeführt. Das kompilierte Spielprogramm wurde nicht verändert.
+
+[Bugfix] Moralverluste bei hoher Zivilisationsstufe
+  Die übernommenen begrenzten Anforderungen wurden konsistent auf die tatsächliche Verlustberechnung angewandt, nicht nur auf Anzeige- oder Zwischenwerte. Der Zivilisationsfortschritt selbst wurde nicht global begrenzt. Die Begrenzung der Unterhaltungsaktivitäten im Notfall wurde auch bei niedriger Moral angewandt. Die Unterhaltungshistorie wurde als gleitendes Fenster abgeschlossener Besuche geführt, nicht nach einer festen Anzahl von Besuchen zurückgesetzt.
+
+[Bugfix] Wiederholte Mahlzeiten und hängenbleibende Essenssymbole
+  Bei einer Sättigung von mindestens 95 Prozent wurde die gewöhnliche Nahrungsauswahl unterdrückt, sofern kein Notfall vorlag. Ein unvollendetes anderes Freizeitziel konnte erhalten bleiben; andernfalls wurde die normale Freizeitauswahl fortgesetzt. Essenssymbole wurden nach der eingereihten Aktion, am Ende der Nahrungsaufnahme sowie an geeigneten Leerlauf- oder Schichtgrenzen entfernt. Kritischer Hunger und später erforderliche Mahlzeiten wurden nicht generell deaktiviert.
+
+[Bugfix] Biernachschub für betriebene Bars
+  Ausschließlich für den lokalen Produktionsplatz des Barbetriebs wurde bei aktiver separater Barsteuerung derselbe Erfindungsstatus des Spiels für Materialfreigabe und Arbeitsplanung verwendet. Die bisherige Prüfung des Bauplans beim Besitzer konnte davon abweichen. Andere Produktionsplätze behielten die ursprüngliche Prüfung. Damit wurde ein Zusammenspielfehler zwischen übernommener Arbeitsplanung und Materialfreigabe korrigiert; es wurde kein unbegrenzter Biervorrat eingeführt.
+
+[Bugfix] Transportausrüstung und Lager
+  Lokal fallengelassene Transportausrüstung wurde im betroffenen Aufräumpfad beim Tod entsperrt. Gültige Schubkarren im Lagerinventar, die als enthalten und eingelagert markiert waren, keine aktive Physik hatten und sich außerhalb der Spielwelt befanden, wurden in den Bereich ihres tatsächlichen Lagerplatzes zurückgesetzt und sichtbar gemacht. Die Mitglieder eines Lagerplatzes wurden einzeln geprüft, auch in Stapeln; Gegenstände in der Spielwelt wurden nicht pauschal verschoben. Unerreichbare Lageraufträge wurden zeitweise gesperrt und wieder freigegeben; die beibehaltene Sperrliste läuft nach 10.800 Spielsekunden ab. Der abschließende Abholpfad für Schatzbücher war auf geeignete lokale Bodenobjekte beschränkt und prüfte tatsächliche Aufnahme und Einlagerung; Laufwegfehler konnten weiterhin vorkommen. Es wurde keine allgemeine Reparatur der Wegfindung des Spielprogramms oder der Ausrüstungsablage behauptet.
+
+[Bugfix] Wohnzimmerreservierungen und Aktivitätsabschluss
+  Alle drei Wohnzimmerarten wurden auf gültigen, aufgebauten, ausgepackten und verfügbaren Zustand geprüft. Platz null wurde als gültig behandelt; Aktivitäten begannen erst nach Ankunft und Prüfung der Platzzugehörigkeit. Alte Plätze wurden vor neuen Reservierungen freigegeben; nur die eigenen Reservierungen und Animationskennzeichen wurden bereinigt. Beim mittelalterlichen Wohnzimmer wurden Schaukelstuhl und Spinnrad einzeln berücksichtigt. Qualität und Zeitstempel erfolgreicher Besuche wurden an den tatsächlichen Abschluss statt an das bloße Betreten gekoppelt. Bis zu sechs Aktionen waren möglich; mehr als eine war für einen erfolgreichen Besuch erforderlich.
+
+[Bugfix] Badankunft und Laufwegrückmeldungen
+  Die Badsteuerung akzeptierte sowohl true als auch die Zahl eins als positive Rückmeldung des Spiels. Ein fehlgeschlagener Laufweg wurde über die bestehende Rückrufroutine behandelt, ohne deren ursprüngliches Ergebnis zu ersetzen. Eigene Reservierungen und Wartelisteneinträge wurden bei tatsächlichem Fehler, Abbruch oder Zeitüberschreitung freigegeben. Fehlende Gebäudewerte in älteren Spielständen wurden bei Bedarf initialisiert; es wurden keine fingierten Ankünfte oder künstlichen entfernten Ausweichplätze eingeführt.
+
+[Bugfix] Gesprächsgruppen wurden nicht mehr unnötig aufgelöst
+  Die ursprüngliche Sprecherwechselroutine konnte trotz erfolgreicher Rollenübergabe das Ende der gesamten Gruppe melden. Beim freiwilligen Ausscheiden eines lokalen Zwerges wurde nur dieser entfernt; Sprecher- und Zuhörerrollen wurden geeigneten wechselseitig verbundenen Teilnehmern zugewiesen, und die Gruppe blieb bestehen, sofern mindestens zwei Teilnehmer verblieben. Ein allein verbleibender Zwerg beendete die Unterhaltung regulär. Veraltete diagnostische Abbruchgründe wurden bei neuen Versuchen und gegebenenfalls beim Hinzukommen eines Teilnehmers zurückgesetzt. Es wurde weder eine pauschale Wiedereintrittssperre noch eine Mindestdauer für Folgegespräche eingeführt.
+
+[Bugfix] Disco-Tanzentscheidungen und Platzverwaltung
+  Der zusätzliche Originalzweig, der bei anwesendem Discjockey mit 40 Prozent Wahrscheinlichkeit beide Entscheidungsschwellen auf 1,11 setzte, wurde entfernt. Die musik- und haltungsabhängigen Schwellenwerte blieben erhalten. Die Platzverfügbarkeit wurde anhand tatsächlicher Reservierungen berechnet; Platzzugehörigkeit, Zähler bei Neubelegung und ungültige Gäste wurden behandelt, ohne fremde Plätze freizugeben. Das Zurücksetzen des Tanzzählers war auch Gegenstand von BugFix; diese Version erweiterte die umgebende Platz- und Abschlusslogik. Ein erfolgreicher Besuch erforderte mindestens zwei tatsächlich abgeschlossene Tanzzyklen statt nur eingeplanter Aktionen oder Sitzen/Anlehnen.
+
+[Bugfix] Bowlingbahn und Zuschauersteuerung
+  Wartende Gäste wurden erst nach Prüfung des erwarteten Platzhalters und der tatsächlichen Platzzugehörigkeit auf die Bahn übernommen. Gültige fremde Reservierungen wurden nicht überschrieben. Fehlgeschlagene Wechsel wurden nach Möglichkeit rückgängig gemacht; verwaiste Reservierungen und abgeschlossene Würfe wurden erfasst. Probleme mit erstem Platz, verlassenen Spielerplätzen und Zuschauerreaktionen waren auch Gegenstand früherer RevisedPlanner-/BugFix-Arbeit. Diese Herkunft wurde berücksichtigt und die Wechsel- sowie Aufräumlogik erweitert.
+
+[Bugfix] Fitnessstudio-Platzverwaltung
+  Ungültige Listen- und Indexzugriffe sowie verwaiste Stationsbelegungen wurden korrigiert; die Platzzugehörigkeit wurde vor Aktion und Bereinigung geprüft, und aktive Animationskennzeichen wurden nur dort zurückgesetzt, wo dies erforderlich war. In nicht mehr nutzbaren Gebäuden wurde das Training nicht fortgesetzt. Der Abschluss wurde an tatsächlich ausgeführte Übungsfolgen geknüpft.
+
+[Bugfix] Sichtbarkeit nach einem Bordellbettbesuch
+  Die ursprüngliche Wiederherstellung war von Fortschrittszustand und Teilnehmerreferenzen abhängig. Beide durch das Bett ausgeblendeten Teilnehmer wurden getrennt im Gebäude- und Zwergenzustand registriert und bei Abschluss, Abbruch, Referenzverlust, Produktionsende oder Gebäudeentfernung wiederhergestellt. Die bestehende periodische Zwergenaktualisierung prüfte nur für das Bordellbett registrierte Teilnehmer und wiederholte fehlgeschlagene Wiederherstellungen. Andere Tarnmechanismen wurden nicht verändert. Ein bereits vor der Registrierung unsichtbarer Zwerg wurde nicht automatisch wieder sichtbar gemacht. Auch der Anwesenheitszustand des Angestellten wurde bei Arbeitsabbruch zurückgesetzt.
+
+[Bugfix] Reservierungen in Bar und Theater
+  Platzzugehörigkeit und Gebäudezustand wurden vor Reservierung, Laufweg und Bereinigung geprüft. Das Theater konnte einen tatsächlich freien Sitzplatz direkt zuweisen, statt einen erfolglosen Lauf zu einem Warteplatz zu erzwingen. Die Wartezeit auf einen fehlenden Darsteller war unabhängig von der virtuellen Warteschlange; der ursprüngliche Besuchszähler wurde bei Vorstellungsbeginn nach Wartezeit zurückgesetzt. Bei einer Viererbedienung in der Bar blieb die vorhandene Tablettdarstellung auf drei Bier begrenzt. Bestell- und Tablettfehler waren teilweise bereits Gegenstand von BugFix; nur die ergänzte oder geänderte Behandlung wurde RevisedMorale zugerechnet.
+
+NEW FEATURES – NEUE FUNKTIONEN
+------------------------------------------------------------
+[New Feature] Unterhaltungsvielfalt
+  Nur Bar, Theater, Disco, Fitnessstudio und Bowlingbahn zählten in der Liste der sechs Besuche; Wohnzimmer und Bad nicht. Längere übernommene Listen wurden gekürzt. Die Qualitätsbewertung begann bei 0,2 und stieg linear mit den vertretenen unterschiedlichen Arten: Lieblingsarten zählten doppelt, andere einfach. Bei L Lieblingsarten betrug das Maximum (5 + L) × 0,1; die Qualität entsprach 0,2 zuzüglich der Differenz zwischen diesem Maximum und 0,2, multipliziert mit den vertretenen gewichteten Arten und geteilt durch (5 + L). Alle fünf Arten erreichten unabhängig vom wiederholten sechsten Eintrag das Maximum. Der separate Abzug für fehlende Arten verlangte eine Art unter Zivilisation 0,30, zwei unter 0,50, drei unter 0,60, vier unter 0,70 und danach fünf. Der Rohwert betrug 0,08 pro fehlender Art, bei genau zwei oder drei vertretenen Arten um 10 Prozent reduziert. Die allgemeinen Anforderungen an Freizeitstationen wurden durch diese spätere Schwellenanpassung nicht verändert.
+
+[New Feature] Schutz frisch erwachsener Zwerge
+  Der Schutz begann mit dem Erwachsenwerden. Bei älteren Spielständen ohne entsprechenden Zeitstempel wurde die Geburtszeit plus 1200 Spielsekunden als Schätzung genutzt. Schlaf-, Wohnzimmer- und Badqualitätsverluste wurden für 1800 Sekunden ausgesetzt; Nahrungsqualität und -vielfalt für 3600 Sekunden; die Unterhaltungsvielfaltsverluste für 5760 Sekunden. Es wurden keine fingierten erfolgreichen Besuche erzeugt. Die unterschiedlichen Zeitkonstanten wurden wie getestet beibehalten.
+
+[New Feature] Flexibler Ablauf der Grundfreizeitaktivitäten
+  Pro Freizeitschicht wurde eine von sechs möglichen Reihenfolgen aus Gespräch, Bad und Wohnzimmer gewählt. Unterhaltung wurde freigegeben, nachdem alle drei Grundstufen tatsächlich abgeschlossen oder wegen fehlender Einrichtung beziehungsweise erreichter Versuchsgrenze ausgesetzt worden waren. Gesprächssuche nutzte Entfernungen 10 und danach 30 bei fünf Versuchen; Wohnzimmer und Bad hatten jeweils drei Versuche, üblicherweise mit 20 Spielsekunden Abstand. Nach dem ersten erfolgreichen Gespräch wurden Wiederholungsgespräche vorübergehend eingeschränkt, bis ein Unterhaltungsversuch erfolgreich war oder scheiterte. Spätere Gespräche aktivierten die Sperre nicht erneut. Notwendiges Essen, Schlafen, Krankheit und Intimität behielten ihre eigene Steuerung. Drei tatsächliche Freizeit-Laufwegfehler innerhalb von 300 Sekunden öffneten eine 120-sekündige Erholungsphase mit vorübergehender Freigabe blockierter Wohnzimmer-/Badstufen und Zugang zu Gesprächen. Die ursprünglichen Laufwegrückrufe blieben erhalten.
+
+[New Feature] Zeitbegrenzung des ersten Gesprächs
+  Der Timer für das erste tatsächliche Gespräch begann in der Gesprächsphase, nicht beim Laufweg oder bei der Partnersuche. Er wurde höchstens einmal pro individueller Schicht verwendet und in der nächsten Schicht zurückgesetzt. Nach 30 Sekunden wurde an einer geeigneten Animationsgrenze die reguläre Gesprächsbeendigung verwendet; eine laufende Animation oder Verabschiedung konnte die Dauer geringfügig verlängern. Partnerabgänge wurden von der eigenen Zeitüberschreitung getrennt; Folgegespräche besaßen keinen Timer. Eine Unterhaltung zu zweit konnte weiterhin enden, wenn der letzte Gesprächspartner ging.
+
+[New Feature] Separate Barsteuerung
+  Eine separate Barsteuerung verwendete die ursprünglichen Bewertungs- und Zuweisungsroutinen aus RevisedPlanner, beschränkt auf betriebene lokale Bars und geeignete Arbeits-/Bierlieferungsaufträge. Für Bau, Abbau und Aufbau sowie außerhalb der Bar blieb die Originalsteuerung erhalten. Besitz und bereits besetzte Arbeitsplätze wurden geprüft, um konkurrierende Zuweisungen zu verhindern. Die Barsteuerung war keine zweite globale Arbeitssteuerung. Das übernommene rm111_bar_autoprod_ex bewertet Kandidaten vor der Leerlaufprüfung in autoprodx_do. Die finale Biersperre verändert diese Routinen nicht und übernimmt nicht den zusätzlichen Ausschankrundenschutz aus MoralOverhaul.
+
+[New Feature] Abschluss von Mahlzeiten, Bier und Theaterreaktionen
+  Eine bereits aufgenommene Mahlzeit wurde über ihre vier Verzehrschritte geschützt; bei fehlendem Sitz konnte sie über die gewöhnliche Bodenalternative beendet werden. Ein begonnenes Bier wurde über drei Trinkanimationen geschützt, auch bei weiteren Bestellungen. Theaterreaktionen wurden über drei Gruppen zu je drei Animationen (neun Reaktionen für eine Vorstellung) geschützt, auch wenn nach der Vorstellung der Darsteller oder die Kennzeichnung der abgeschlossenen Vorstellung wegfiel. Die abgeschlossene Folge wurde nicht als neue Vorstellung behandelt. Solche begonnenen Aktionen konnten über die normale Freizeitgrenze hinaus beendet werden. Die ursprüngliche Priorisierung tatsächlicher Notfälle und die Prüfung der Gebäudenutzbarkeit blieben soweit einschlägig erhalten; es wurde keine erzwungene Wartezeit für jeden möglichen Unterhaltungsbesuch ergänzt.
+
+[New Feature] Vier geschützte Disco-Tanzzyklen
+  Der Schutz begann bei der ersten tatsächlichen Tanzanimation, nicht bei Auswahl, Sitzen, Anlehnen oder Reservierung. Der Abschluss wurde nach Rückkehr der eingereihten Animation gezählt; doppelte Rückmeldungen wurden ignoriert. Gewöhnliche Bedürfniswechsel, zufällige Rückkehr zum Sitz und der interne Besuchszähler unterbrachen die ersten vier Zyklen nicht. Sie konnten über das Freizeitende hinaus beendet werden; der fünfte und sechste blieben optional. Notfallbedingungen für Essen waren Sättigung null, Sättigung höchstens 5 Prozent bei Gesundheit höchstens 25 Prozent oder Sättigung unter 20 Prozent bei auffindbarer Nahrung. Eine notwendige Krankenhausbehandlung hob den Schutz ebenfalls auf; ein nicht nutzbares Gebäude beendete ihn. Die Anerkennung in der Unterhaltungshistorie begann weiterhin ab zwei abgeschlossenen Zyklen, nicht erst ab vier. Ein Besuch ohne Tanzen wurde nicht als Erfolg garantiert.
+
+[New Feature] Geschützter Schlaf und Vorrang bei kritischem Hunger
+  Ein tatsächlich schlafender lokaler Zwerg unter 60 Prozent Wachheit setzte die ursprünglichen Schlafzyklen fort, statt unnötig zu gewöhnlichen Freizeitaktivitäten zu wechseln. Sättigung unter 20 Prozent bei auffindbarer Nahrung konnte die ursprüngliche Nahrungssuche auslösen. Lebensbedrohlicher Hunger war definiert als Sättigung null oder höchstens 5 Prozent zusammen mit Gesundheit höchstens 25 Prozent; er konnte eine Nahrungssuche auch bei negativem Schnelltest auslösen und hatte Vorrang vor der Krankenhausauswahl. Fehlgeschlagene erzwungene Suchen hatten 30 Sekunden Wiederholungsabstand; die gewöhnliche Nahrungsauswahl wurde dadurch nicht global blockiert. Eine bereits eingeleitete Rettungsaktion beziehungsweise aufgenommene Mahlzeit konnte abgeschlossen werden; nach der normalen Freizeitgrenze begann weder ein neuer Schlafzyklus noch eine neue Hungerrettung aus dem Schlaf. Das reguläre Aufwachen blieb bei der ursprünglichen Schichtabschlussroutine.
+
+IMPROVEMENTS – VERBESSERTE LOGIK UND BALANCE
+------------------------------------------------------------
+[Improvement] Verbesserte Balance von Lieblingsaktivitäten und Fähigkeiten
+  Die Präferenzgewichte betrugen Stein 0,5; Holz 0,7; Nahrung 0,8; Transport 1,0; Metall 1,4; Kampf 1,2; Service 2,0 und Energie/Alchemie 2,5. Der Vergleich beeinflusste die Vorlieben, nicht den tatsächlichen Erfahrungszuwachs. Die gesonderte Obergrenze der Steinerfahrung wurde von 100 auf 85 angezeigte Punkte geändert.
+
+[Improvement] Verbesserte Moralbalance
+  Endgültige Anforderungsobergrenzen: Nahrungsvielfalt 0,80 bei Zivilisationsskalierung 8/7; Nahrungs- und Schlafqualität 0,69; Wohnzimmer- und Badqualität 0,74. Verlustgewichte: Nahrungsvielfalt 1,2; Nahrungsqualität 0,6; Schlaf 1,0; Wohnzimmer 1,2; Bad 1,4 und Unterhaltungsvielfalt 1,2. Die übernommene Qualitätsglättung blieb erhalten. Die Formel für Freizeitzuwachs wurde zu ((1 − 0,667 × aktuelle Moral) × 0,667) × 2 / (Anzahl geplanter Aktivitäten + 1). Lokale Zuwachsparameter: Bar 0,225; Disco 0,24; Theaterminimum 0,14; Bowling 0,06 + 0,30 × Gewinnindikator; Bowlingzuschauer 0,024. Das sind Koeffizienten, keine garantierten angezeigten Prozentzuwächse. Der rohe Zivilisationsfortschritt und die separate allgemeine Aktivitätsanzahl blieben unabhängig.
+
+[Improvement] Verbesserte Balance von Wohnzimmer- und Badqualität
+  Die Wohnzimmerqualität sank in vollendeten 1800-Sekunden-Intervallen gegen 0,2: neue Qualität = 0,2 + (alte Qualität − 0,2) × 0,3 hoch Anzahl der Intervalle. Der Badqualitätsabfall begann erst, wenn die Verschmutzung mindestens 1440 Sekunden über 2 lag. Die effektive Qualität sank dann linear bis zum Mindestwert 0,1 bei Verschmutzung 10. Bei Verschmutzung von höchstens 2 wurde die Karenzzeit zurückgesetzt. Jede abgeschlossene Reinigungsaktion entfernte 5 Verschmutzungseinheiten. Die tatsächliche Verschmutzung wurde nicht künstlich gedeckelt.
+
+[Improvement] Verbesserte Badwarteschlangen und Reinigung
+  Pro Bad waren zwei von außen ankommende Besucher möglich, ohne tatsächliche Aktionsplätze vorab zu belegen. Nahe zufällig variierte Positionen wurden vom Spiel bestätigt und von Modellaktionspunkten sowie anderen Wartenden getrennt. Bestätigte Ankünfte wurden in Reihenfolge aufgenommen; Anlaufgrenze 120 Sekunden, Wartegrenze 30 Sekunden. Interne Aktionswechsel hatten Vorrang. Eine abgeschlossene Toiletten- oder Badeaktion erfüllte die Grundstufe; bei verbleibender Verschmutzung von mindestens 2 wurde eine zweite versucht, mit 30 Sekunden interner Wartezeit. Im mittelalterlichen Bad führte der Toiletten-Dusch-Weg über einen Zwischenpunkt. Es wurde kein erzwungener entfernter Ausweichplatz ergänzt.
+
+[Improvement] Verbesserte Bestell- und Bedienlogik der Bar
+  Vier tatsächliche Gästesitze wurden durch vier statt drei Warteplätze ergänzt. Bis zu vier Gäste konnten innerhalb von 16 Sekunden gesammelt werden. Die zusätzliche Bedienwahrscheinlichkeit stieg mit der Serviceerfahrung von null bis 20 angezeigten Punkten und wurde bei 20 nur unter den einschlägigen Bestell-/Platzbedingungen garantiert. Gesammelte Bestellungen hatten regulär 18 Sekunden Frist, bis zu 48 Sekunden bei drei bestellenden Plätzen und einem erwarteten oder registrierten vierten Gast. Vollständige Bestellungen konnten sofort abgearbeitet werden. Bis zu vier Portionen pro Fass wurden mit der Drei-Bier-Tablettdarstellung bedient. Zweitbestellungen, erneute Bestellung, Mangelzustände und Platzfreigabe wurden verbessert. Eine Umstellung alter Bars mit sieben Plätzen wurde nur nach Prüfung von Aufbauzustand und Konsistenz versucht; die Migration jeder alten Bar wurde nicht nachgewiesen.
+
+[Improvement] Keine neue Zweitbestellung ab 90 Prozent Moral
+  Bei einem lokalen Bargast mit mindestens drei abgeschlossenen Trinkschritten (einem Bier) prüft rm11_second_blocked den aktuellen Wert atr_Mood gegen die inklusive Grenze 0,90. Das erste Bier bleibt unberührt. Liegt keine Bestellung vor, endet der Besuch regulär in der Bestellphase; bereits aufgegebene Bestellungen werden durch die neue Schwelle nicht storniert. Beide Prüfungen ausstehender Gruppenbestellungen schließen Gäste aus, die nicht mehr bestellen dürfen, sodass nicht unnötig auf eine zweite oder vierte Bestellung gewartet wird. Zuwachskoeffizient, Zahl der Trinkanimationen und Nachschubschwelle bleiben unverändert.
+
+[Improvement] Verbesserte Theaterwartezeit und Teilnahme
+  Fünf Zuschauerplätze, zwei physische und zwei virtuelle Warteplätze wurden genutzt. Die separate virtuelle Warteschlange behielt ihre 30-Sekunden-Frist. Ein Besuch ohne Darsteller oder abgeschlossene Vorstellung wurde nach 60 statt 30 Sekunden an einer geeigneten Aktionsgrenze freigegeben. Begann kurz vor dieser Frist eine Vorstellung, wurde der ursprüngliche Wartezähler zurückgesetzt. Es wurde keine automatische Theaterbesetzung oder erzwungene Arbeitszuweisung eingeführt.
+
+[Improvement] Verbesserte Schlafzugangslogik
+  Die strikte Schwelle größer als 0,92 wurde auf geplante Schlafauswahl, übernommene Wünsche und direkte Schlafstartpfade angewandt. Genau 92 Prozent blieben zulässig. Tatsächlich laufender Schlaf war ausgenommen; die Regel war somit eine Zugangsschwelle und keine Regenerationsobergrenze. Sie verhinderte unnötige Schlafauswahl am Schichtende und damit verbundene Gesprächsunterbrechungen.
+
+INSTALLATION UND KOMPATIBILITÄT
+- Spielstände sichern. Die bisherige RevisedMorale- oder RevisedPlanner-Version im ModManager ersetzen; nicht beide gleichzeitig aktivieren.
+- BugFix aktiviert lassen. Bei der früheren Veröffentlichung wurde die überlappende Moraländerung mit BugFix oberhalb und unterhalb von RevisedMorale geprüft. Dies belegt keine Kompatibilität mit jeder Modversion oder jedem kombinierten Skript.
+- Bestehende Spielstände setzen die vorherige Nutzung von RevisedPlanner oder einer darauf basierenden RevisedMorale-Version voraus. Andernfalls ein neues Spiel beginnen. ProductionStatistics ist eine eigenständige Mod.
+- Dieses Paket behält das Spielverhalten der bisherigen finalen 1.0 (auf Basis beta1.99) bis auf die 90-Prozent-Biersperre bei. Nicht mit MoralOverhaul kombinieren.
+
+OPTIONALE ENTWICKLUNGSDIAGNOSE
+- Die Diagnosedateiausgabe wurde standardmäßig deaktiviert. Zum Aktivieren eine leere Datei namens RevisedMorale_DIAGNOSTICS_ON.txt im Spielordner oder seinem Data-Ordner anlegen. Zum Abschalten beide etwa vorhandenen Markierungsdateien entfernen. Es wird keine Markierung mitgeliefert.
+- Die gemeinsame Diagnosedatei heißt RevisedMorale_1.0_DIAG.txt. Sie wird im Arbeitsordner des Spiels fortlaufend ergänzt; alte Logs vor einem neuen Test archivieren oder löschen. Die Markierung beeinflusst die Ausgabe, nicht den Aktivitätsschutz oder die Abschlusszählung. Bereits ausgemusterte experimentelle Diagnosen bleiben inaktiv; die experimentelle Altersreparatur wurde nicht aktiviert. Spielinterne Fehlermeldungen und manuelle Konsolenausgaben bleiben verfügbar.
+
+CREDITS
+Autor: Soutrain. Auf Basis von RevisedPlanner v0.2 von Salibantes. Dank an die DigglesMods-Community für BugFix und frühere Fehlerkorrekturen. Die ursprüngliche GNU-GPL-v3-Lizenz wurde beibehalten. ProductionStatistics ist ein eigenständiges Projekt.
+
+PRÜFUNG UND GRENZEN
+Die tatsächliche bisherige finale RevisedMorale 1.0 und das finale Ersatzarchiv wurden bytegenau verglichen. Ausschließlich change_bar.tcl und README.md unterscheiden sich; finale Konfiguration und alle übrigen Skriptdateien sind unverändert. Der Bar-Unterschied umfasst die lokale Moralprüffunktion, die Bestellphasenprüfung und die beiden Prüfungen ausstehender Gruppenbestellungen. Alle 676 aufeinanderfolgenden Ersetzungsblöcke wurden gegen die bereitgestellte Originalreferenz rekonstruiert; alle 39 resultierenden bzw. vollständigen Tcl-Skripte bestanden die Vollständigkeitsprüfung, das Archiv die ZIP-Integritätsprüfung. Die Verhaltensprüfungen aus beta1.99 bleiben historische Nachweise; nach der Biersperre wurde ein erfolgreicher Test gemeldet, allerdings ohne separate RevisedMorale-Diagnose. Es wurden keine zusätzlichen MoralOverhaul-Planer-/Ausschankänderungen, keine Farmreparatur und keine dauerhafte Altersreparatur übernommen. Das final umbenannte Archiv wurde für diese Dokumentationsaktualisierung nicht eigenständig im Spiel ausgeführt.
+
+Die Spiel-Diagnose von beta1.99 zeigte bei sieben von sieben begonnenen geschützten Discobesuchen mindestens vier Tanzzyklen, keine gruppenweite Beendigungsaktion bei protokollierten Teilnehmerabgängen, 20 verhinderte Schlafzugänge über 92 Prozent und 26 erfolgreiche Sichtbarkeitswiederherstellungen. Die Testbedingungen unterschieden sich zwischen den Versionen. Nicht alle Notfall- und Schichtendefälle wurden im Spiel geprüft. Wiederholt kurze Gesprächswiedereintrittsversuche und einzelne fehlgeschlagene Lagerlaufwege wurden beobachtet; die beta1.99-Basis enthielt keine weitere spekulative Verhaltenskorrektur. Die experimentelle Alterswertreparatur blieb deaktiviert; eine Farmreparatur wird nicht behauptet. Die abschließende Änderungsliste beschreibt die beibehaltenen Funktionen, nicht alle temporären Diagnosen oder rückgängig gemachten Versuche.
+
+ENTWICKLERHINWEIS
+Die bestehenden Hilfsfunktionsnamen und gespeicherten Zustandsnamen wurden absichtlich beibehalten. Eine Veröffentlichungsbezeichnung bedeutet nicht, dass historische Funktionsnamen umbenannt wurden. Die alte Installation ersetzen, statt sich auf einen automatischen Versionsvergleich zu verlassen. Das bisherige 1.0-Archiv bleibt getrennt erhalten. Das Ersatzarchiv trägt auf Wunsch ebenfalls 1.0.
+
+SKRIPTINVENTAR
+34 aufeinanderfolgende Skriptpatch-Dateien und 5 vollständige Skriptdatei(en). Die Pfade kennzeichnen die tatsächlichen Implementierungsdateien; die technischen Dateinamen sind keine zusätzlichen Funktionen.
+  Data/Scripts/classes/sparetime/change_bar.tcl
+  Data/Scripts/classes/sparetime/change_bordell.tcl
+  Data/Scripts/classes/sparetime/change_bowlingbahn.tcl
+  Data/Scripts/classes/sparetime/change_disco.tcl
+  Data/Scripts/classes/sparetime/change_fitnessstudio.tcl
+  Data/Scripts/classes/sparetime/change_industriebad.tcl
+  Data/Scripts/classes/sparetime/change_industriewohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_luxusbad.tcl
+  Data/Scripts/classes/sparetime/change_luxuswohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_mittelalterbad.tcl
+  Data/Scripts/classes/sparetime/change_mittelalterwohnzimmer.tcl
+  Data/Scripts/classes/sparetime/change_theater.tcl
+  Data/Scripts/classes/work/change_industriekueche.tcl
+  Data/Scripts/classes/work/change_lager.tcl
+  Data/Scripts/classes/work/change_luxuskueche.tcl
+  Data/Scripts/classes/work/change_mittelalterkueche.tcl
+  Data/Scripts/classes/zwerg/change_z_dignwalk.tcl
+  Data/Scripts/classes/zwerg/change_z_events.tcl
+  Data/Scripts/classes/zwerg/change_z_methods.tcl
+  Data/Scripts/classes/zwerg/change_z_procs.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_fun.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_main.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_procs.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_reprod.tcl
+  Data/Scripts/classes/zwerg/change_z_spare_talk.tcl
+  Data/Scripts/classes/zwerg/change_z_work_common.tcl
+  Data/Scripts/classes/zwerg/change_z_work_prod.tcl
+  Data/Scripts/classes/zwerg/change_z_work_prodfill.tcl
+  Data/Scripts/classes/zwerg/change_z_work_states.tcl
+  Data/Scripts/classes/zwerg/change_zwerg.tcl
+  Data/Scripts/init/change_classinit.tcl
+  Data/Scripts/init/change_customcommands.tcl
+  Data/Scripts/misc/autoprod.tcl
+  Data/Scripts/misc/autoprod_dig.tcl
+  Data/Scripts/misc/change_genattribs.tcl
+  Data/Scripts/misc/change_genericprod.tcl
+  Data/Scripts/misc/prod_autoprod.tcl
+  Data/Scripts/misc/rm111_bar_planner.tcl
+  Data/Scripts/misc/z_autoprod.tcl

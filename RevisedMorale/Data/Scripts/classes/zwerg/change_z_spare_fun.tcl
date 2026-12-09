@@ -1,27 +1,5 @@
 $start
 $replace
-			} else {
-				set place [lindex $qplace 0]
-				set spt_fun_ignore 0
-				if {[lindex $qplace 3]} {
-					global sparetime_current_place_ref sparetime_reservation sparetime_disappointment
-					global sparetime_current_place
-					set link [call_method $place reserve_seat $myref]
-					set sparetime_current_place_ref $place
-					set sparetime_current_place [get_objclass $place]
-$with
-			} else {
-				set place [lindex $qplace 0]
-				set spt_fun_ignore 0
-				global sparetime_reservation sparetime_disappointment
-				if {[lindex $qplace 3]} {
-					global sparetime_current_place_ref sparetime_current_place
-					set link [call_method $place reserve_seat $myref]
-					set sparetime_current_place_ref $place
-					set sparetime_current_place [get_objclass $place]
-$end
-$start
-$replace
 				}
 				set dummy [prod_guest getlink $place $link]
 				tasklist_add this "walk_dummy $place $dummy"
@@ -217,20 +195,6 @@ $with
 		set rm122d_oldtalk [expr {$spt_talk_desire>5.0&&($neednothing+(($statmask&1)==0)>1||((($statmask&7)&6)||$spt_talk_desire+10>[hmax $spt_place_desire $spt_home_desire]))}]
 		rm122d_log CHECK "pass=$pass need=$neednothing mask=$statmask prefer=0 talk_old=$rm122d_oldtalk talk_new=$rm122d_oldtalk talk_desire=$spt_talk_desire place_desire=$spt_place_desire home_desire=$spt_home_desire"
 		fun_log " $neednothing [expr {$spt_talk_desire>5.0}] [expr {$spt_talk_desire+10>$spt_place_desire}] [expr {($spt_fun_stations&3)==2}] [expr {$spt_talk_desire+10>$spt_home_desire}] [expr {($spt_fun_stations&5)==4}]"
-$end
-
-$start
-$replace
-		if {$spt_talk_desire>5.0&&($neednothing+(($statmask&1)==0)>1||((($statmask&7)&6)||$spt_talk_desire+10>[hmax $spt_place_desire $spt_home_desire]))} {
-$with
-		if {$spt_talk_desire>5.0&&($neednothing+(($statmask&1)==0)>1||((($statmask&7)&6)||$spt_talk_desire+10>[hmax $spt_place_desire $spt_home_desire]))} {
-$end
-
-$start
-$replace
-		if {$spt_place_desire>80.0||($neednothing+(($statmask&2)==0)>1||($spt_fun_stations&6)!=4)&&$spt_place_desire>30.0||($spt_last_home>$spt_last_place&&$spt_place_desire>15.0)} {
-$with
-		if {$spt_place_desire>80.0||($neednothing+(($statmask&2)==0)>1||($spt_fun_stations&6)!=4)&&$spt_place_desire>30.0||($spt_last_home>$spt_last_place&&$spt_place_desire>15.0)} {
 $end
 
 $start

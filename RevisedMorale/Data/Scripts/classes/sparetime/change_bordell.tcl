@@ -148,10 +148,10 @@ $end
 $start
 $replace
 		proc guest_break {who} {
-			global guest progress breaked current_worker
+			global guest progress breaked current_worker finished
 $with
 		proc guest_break {who} {
-			global guest progress breaked current_worker
+			global guest progress breaked current_worker finished
             rm197_release_all guest_break
 $end
 

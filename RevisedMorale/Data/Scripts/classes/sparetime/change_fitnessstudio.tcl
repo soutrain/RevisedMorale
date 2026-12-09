@@ -14,8 +14,8 @@ $end
 
 $start
 $replace
-		set stidx [lsearch userstates $gnome]
-		if {$stidx<1} {
+		set stidx [lsearch $userstates $gnome]
+		if {$stidx>0} {
 			call_method this set_animstate $stidx 0 $gnome
 			if {$stidx==2} {
 				lappend ret "play_anim handlestemstopb"

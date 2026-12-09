@@ -1,17 +1,17 @@
 $start
 $replace
-							if {[lsearch [tasklist_list $current_bowler] "play_anim bowllose"]/2==0} {
+							if {[lsearch [tasklist_list $current_bowler] "sparetime_place_relief bowllose *"]/2==0} {
 								set ranim boo
 								set rmood 0.02
-							} elseif {[lsearch [tasklist_list $current_bowler] "play_anim bowlwin"]/2==0} {
+							} elseif {[lsearch [tasklist_list $current_bowler] "sparetime_place_relief bowlwin *"]/2==0} {
 								set ranim [lindex {applaud cheer} [irandom 2]]
 								set rmood 0.02
 							} else {
 $with
-							if {[lsearch [tasklist_list $current_bowler] "play_anim bowllose"]/2==0} {
+							if {[lsearch [tasklist_list $current_bowler] "sparetime_place_relief bowllose *"]/2==0} {
 								set ranim boo
 								set rmood 0.024
-							} elseif {[lsearch [tasklist_list $current_bowler] "play_anim bowlwin"]/2==0} {
+							} elseif {[lsearch [tasklist_list $current_bowler] "sparetime_place_relief bowlwin *"]/2==0} {
 								set ranim [lindex {applaud cheer} [irandom 2]]
 								set rmood 0.024
 							} else {
@@ -144,10 +144,12 @@ $end
 
 $start
 $replace
-						lappend rlst "sparetime_take_seat $myref $i 2"
-						lock_for_guest $i
-						set_guest_state $gid 2
+						// 0 means: get first free place - good enough to fix the issue that guests cannot find a free place
+						// -1 could work, but get_random_seat is needed as a method (not as proc)
+						// place cannot be stolen by another one, because first command of $rlst is called directly instead of added to the task list like the following entries
+						lappend rlst "sparetime_take_seat $myref 0 2"
 $with
+						set i [get_random_seat]
 						lappend rlst "rm157_bow_take_seat $myref $i"
 $end
 
